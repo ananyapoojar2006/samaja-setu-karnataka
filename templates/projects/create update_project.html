@@ -1,0 +1,41 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <h3>Update Project Progress</h3>
+
+            <h5>{{ project.proposal.title }}</h5>
+
+            <p>
+                <strong>Current progress:</strong>
+                {{ project.progress }}%
+            </p>
+
+            <p>
+                <strong>Current status:</strong>
+                {{ project.get_status_display }}
+            </p>
+
+            <hr>
+
+            <form method="post">
+                {% csrf_token %}
+
+                {{ form.as_p }}
+
+                <button type="submit" class="btn btn-primary">
+                    Submit Update
+                </button>
+
+                <a href="{% url 'university_dashboard' %}"
+                   class="btn btn-secondary">
+                    Cancel
+                </a>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

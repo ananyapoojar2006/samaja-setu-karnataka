@@ -1,0 +1,183 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container mt-4 mb-5">
+
+    <h2>Organisation Verification Review</h2>
+    <p>Review the organisation information and uploaded documents.</p>
+
+    <div class="card p-4 mb-4">
+
+        <h4>Organisation Information</h4>
+        <hr>
+
+        <p><strong>Organisation Name:</strong>
+            {{ profile.organisation_name }}
+        </p>
+
+        <p><strong>Organisation Type:</strong>
+            {{ profile.get_organisation_type_display }}
+        </p>
+
+        <p><strong>Username:</strong>
+            {{ profile.user.username }}
+        </p>
+
+        <p><strong>Registration Number:</strong>
+            {{ profile.registration_number|default:"Not provided" }}
+        </p>
+
+        <p><strong>Official Email:</strong>
+            {{ profile.official_email }}
+        </p>
+
+        <p><strong>Website:</strong>
+            {% if profile.website %}
+                <a href="{{ profile.website }}" target="_blank">
+                    {{ profile.website }}
+                </a>
+            {% else %}
+                Not provided
+            {% endif %}
+        </p>
+
+        <p><strong>Address:</strong>
+            {{ profile.address }}
+        </p>
+
+        <p><strong>District:</strong>
+            {{ profile.district }}
+        </p>
+
+        <p><strong>Contact Person:</strong>
+            {{ profile.contact_person }}
+        </p>
+
+        <p><strong>Contact Phone:</strong>
+            {{ profile.contact_phone }}
+        </p>
+
+        {% if profile.organisation_type == "government" %}
+            <p><strong>Department:</strong>
+                {{ profile.department_name }}
+            </p>
+        {% endif %}
+
+        <p><strong>Expertise / Support Areas:</strong>
+            {{ profile.expertise|default:"Not provided" }}
+        </p>
+
+    </div>
+
+    <div class="card p-4 mb-4">
+
+        <h4>Verification Document</h4>
+        <hr>
+
+        {% if profile.verification_document %}
+            <p>
+                <strong>Uploaded File:</strong>
+                {{ profile.verification_document.name }}
+            </p>
+
+            <a href="{{ profile.verification_document.url }}"
+               target="_blank"
+               class="btn btn-outline-primary">
+                View Verification Document
+            </a>
+        {% else %}
+            <p>No verification document uploaded.</p>
+        {% endif %}
+
+    </div>
+
+    <div class="card p-4 mb-4">
+
+        <h4>Verification Status</h4>
+        <hr>
+
+        <p>
+            <strong>Current Status:</strong>
+            {{ profile.get_verification_status_display }}
+        </p>
+
+        <p>
+            <strong>Submitted At:</strong>
+            {{ profile.submitted_at|date:"d-m-Y H:i" }}
+        </p>
+
+        {% if profile.reviewed_at %}
+            <p>
+                <strong>Last Reviewed:</strong>
+                {{ profile.reviewed_at|date:"d-m-Y H:i" }}
+            </p>
+        {% endif %}
+
+        {% if profile.reviewed_by %}
+            <p>
+                <strong>Reviewed By:</strong>
+                {{ profile.reviewed_by.username }}
+            </p>
+        {% endif %}
+
+        {% if profile.admin_note %}
+            <p>
+                <strong>Previous Admin Remarks:</strong>
+                {{ profile.admin_note }}
+            </p>
+        {% endif %}
+
+    </div>
+
+    <div class="card p-4">
+
+        <h4>Admin Decision</h4>
+        <hr>
+
+        <form method="POST"
+              action="{% url 'organisation_verification_decide' profile.pk %}">
+
+            {% csrf_token %}
+
+            <div class="mb-3">
+                <label for="{{ form.decision.id_for_label }}">
+                    Select Decision
+                </label>
+
+                {{ form.decision }}
+
+                {% for error in form.decision.errors %}
+                    <p class="text-danger">{{ error }}</p>
+                {% endfor %}
+            </div>
+
+            <div class="mb-3">
+                <label for="{{ form.admin_note.id_for_label }}">
+                    Admin Remarks
+                </label>
+
+                {{ form.admin_note }}
+
+                {% for error in form.admin_note.errors %}
+                    <p class="text-danger">{{ error }}</p>
+                {% endfor %}
+            </div>
+
+            <button type="submit" class="btn btn-success">
+                Submit Decision
+            </button>
+
+            <a href="{% url 'organisation_verification_queue' %}"
+               class="btn btn-secondary">
+                Back to Verification Queue
+            </a>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

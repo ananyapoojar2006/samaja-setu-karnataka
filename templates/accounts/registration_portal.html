@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block title %}Choose registration | Samaja Setu{% endblock %}{% block content %}
+<section class="portal-page container py-5"><div class="portal-heading"><div class="eyebrow">JOIN THE KARNATAKA NETWORK</div><h1>Choose how you want to participate.</h1><p>Citizens can create an account instantly. Organisation accounts are verified by the portal administrator before access is activated.</p></div>
+<div class="role-grid">
+<a class="role-card role-citizen" href="{% url 'register' %}"><span class="role-icon">♧</span><h3>Citizen</h3><p>Report local challenges, support important issues, share suggestions and follow progress.</p><b>Create citizen account →</b></a>
+<a class="role-card role-university" href="{% url 'organisation_register' 'university' %}"><span class="role-icon">⌂</span><h3>University / College</h3><p>Register your institution, receive suitable challenges, form teams and submit solution proposals.</p><b>Register institution →</b></a>
+<a class="role-card role-industry" href="{% url 'organisation_register' 'industry' %}"><span class="role-icon">▣</span><h3>Industry / Startup / CSR</h3><p>Support approved university proposals through funding, mentoring, equipment and pilot projects.</p><b>Register organisation →</b></a>
+<a class="role-card role-government" href="{% url 'organisation_register' 'government' %}"><span class="role-icon">▤</span><h3>Government Department</h3><p>Review proposals, record sanction decisions and monitor public outcomes.</p><b>Register department →</b></a>
+<a class="role-card role-local" href="{% url 'organisation_register' 'local_body' %}"><span class="role-icon">⌖</span><h3>Panchayat / Urban Local Body</h3><p>Report local needs and coordinate with communities and government departments.</p><b>Register local body →</b></a>
+</div><p class="portal-footnote">Already registered? <a href="{% url 'login' %}">Go to login options</a>. Administrator accounts are created securely by the system administrator and cannot be self-registered.</p></section>
+{% endblock %}

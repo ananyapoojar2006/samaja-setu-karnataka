@@ -1,0 +1,160 @@
+
+{% extends "base.html" %}
+
+{% block title %}Challenge map{% endblock %}
+
+{% block head %}
+<link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+/>
+
+<style>
+    #all-map {
+        height: 520px;
+        width: 100%;
+        border-radius: 10px;
+        z-index: 1;
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <h2 class="mb-3">Challenges on the map</h2>
+
+    <p class="text-muted">
+        View reported societal challenges across different locations.
+    </p>
+
+    <div class="card">
+        <div class="card-body p-2">
+
+            <div id="all-map" class="border rounded"></div>
+
+        </div>
+    </div>
+
+    <div class="mt-3">
+        <span class="badge bg-primary">Challenge locations</span>
+        <span id="map-count" class="text-muted ms-2">
+            Loading locations...
+        </span>
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+{% block scripts %}
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    // Create map
+    const map = L.map("all-map").setView(
+        [12.97, 77.59],
+        7
+    );
+
+    // Add OpenStreetMap layer
+    L.tileLayer(
+        "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+        {
+            maxZoom: 19,
+            attribution: "&copy; OpenStreetMap contributors"
+        }
+    ).addTo(map);
+
+    // Escape HTML to safely display challenge details
+    function esc(value) {
+        const div = document.createElement("div");
+        div.textContent = value ?? "";
+        return div.innerHTML;
+    }
+
+    // Load challenge locations
+    fetch("{% url 'map_data' %}")
+        .then(response => {
+            if (!response.ok) {
+                throw new Error("Unable to load map data");
+            }
+
+            return response.json();
+        })
+
+        .then(data => {
+
+            const points = [];
+
+            data.challenges.forEach(challenge => {
+
+                const lat = Number(challenge.lat);
+                const lng = Number(challenge.lng);
+
+                if (
+                    !Number.isFinite(lat) ||
+                    !Number.isFinite(lng) ||
+                    lat < -90 || lat > 90 ||
+                    lng < -180 || lng > 180
+                ) {
+                    return;
+                }
+
+                // Add marker
+                const marker = L.marker([lat, lng]).addTo(map);
+
+                // Add popup
+                marker.bindPopup(
+                    "<b>" + esc(challenge.title) + "</b><br>" +
+                    "Category: " + esc(challenge.category) + "<br>" +
+                    "Status: " + esc(challenge.status) + "<br>" +
+                    "Priority: " + esc(challenge.priority)
+                );
+
+                points.push([lat, lng]);
+
+            });
+
+            // Display number of locations
+            document.getElementById("map-count").textContent =
+                points.length + " challenge location(s) found";
+
+            // Automatically zoom to markers
+            if (points.length > 0) {
+
+                map.fitBounds(points, {
+                    padding: [40, 40],
+                    maxZoom: 14
+                });
+
+            }
+
+            // Refresh map dimensions
+            setTimeout(function () {
+                map.invalidateSize();
+            }, 200);
+
+        })
+
+        .catch(error => {
+
+            console.error("Map loading error:", error);
+
+            document.getElementById("map-count").textContent =
+                "Unable to load challenge locations. Check the browser console.";
+
+        });
+
+});
+
+</script>
+
+{% endblock %}

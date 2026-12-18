@@ -1,0 +1,30 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <h3>Create Project</h3>
+
+            <p><strong>Approved Proposal:</strong> {{ proposal.title }}</p>
+            <p><strong>University:</strong> {{ proposal.team.university.name }}</p>
+
+            <form method="post">
+                {% csrf_token %}
+
+                {{ form.as_p }}
+
+                <button type="submit" class="btn btn-primary">
+                    Create Project
+                </button>
+
+                <a href="{% url 'university_dashboard' %}"
+                   class="btn btn-secondary">
+                    Cancel
+                </a>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,89 @@
+
+{% extends "base.html" %}
+
+{% block title %}Review Project Completion{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+
+    <h2>Review Project Completion</h2>
+
+    <div class="card mt-3">
+        <div class="card-body">
+
+            <h4>{{ project.proposal.title }}</h4>
+
+            <p><strong>University:</strong>
+                {{ project.proposal.team.university.name }}</p>
+
+            <p><strong>Challenge:</strong>
+                {{ project.proposal.team.challenge.title }}</p>
+
+            <p><strong>Progress:</strong> {{ project.progress }}%</p>
+
+            <p><strong>Status:</strong>
+                {{ project.get_status_display }}</p>
+
+            <p><strong>Expected Completion:</strong>
+                {{ project.expected_completion_date|default:"Not set" }}</p>
+
+            <p><strong>Actual Completion:</strong>
+                {{ project.actual_completion_date|default:"Not set" }}</p>
+
+            <hr>
+
+            <h5>Latest Progress Update</h5>
+
+            {% if latest_update %}
+                <p>{{ latest_update.description }}</p>
+                <p><strong>Progress:</strong> {{ latest_update.progress }}%</p>
+                <p><strong>Updated:</strong> {{ latest_update.created_at|date:"d M Y, h:i A" }}</p>
+            {% else %}
+                <p>No progress update available.</p>
+            {% endif %}
+
+            <hr>
+
+            <p><strong>Current Approval Status:</strong>
+                {{ project.get_completion_approval_status_display }}</p>
+
+            <p><strong>Previous Admin Note:</strong>
+                {{ project.admin_review_note|default:"No note" }}</p>
+
+            <form method="POST"
+                  action="{% url 'project_completion_decide' project.id %}">
+                {% csrf_token %}
+
+                <div class="mb-3">
+                    <label class="form-label">Admin Review Note</label>
+                    <textarea name="admin_review_note"
+                              class="form-control"
+                              rows="3"
+                              placeholder="Enter approval remarks or required changes"></textarea>
+                </div>
+
+                <button type="submit"
+                        name="decision"
+                        value="approve"
+                        class="btn btn-success">
+                    Approve Completion
+                </button>
+
+                <button type="submit"
+                        name="decision"
+                        value="return"
+                        class="btn btn-danger">
+                    Return for Changes
+                </button>
+
+                <a href="{% url 'project_admin_monitor' %}"
+                   class="btn btn-secondary">
+                    Back
+                </a>
+            </form>
+
+        </div>
+    </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,19 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2>Registration Submitted Successfully!</h2>
+
+    <p>Your organisation registration has been submitted to the admin for verification.</p>
+
+    <p><b>Organisation:</b> {{ profile.organisation_name }}</p>
+    <p><b>Status:</b> Pending Verification</p>
+
+    <p>You can log in after the admin approves your registration.</p>
+
+    <a href="{% url 'organisation_portal' %}" class="btn btn-primary">
+        Back to Organisation Portal
+    </a>
+</div>
+{% endblock %}

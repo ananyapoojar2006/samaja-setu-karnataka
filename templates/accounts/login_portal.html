@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block title %}Login | Samaja Setu{% endblock %}{% block content %}
+<section class="portal-page container py-5"><div class="portal-heading"><div class="eyebrow">WELCOME BACK</div><h1>Choose your workspace.</h1><p>Select the account type you registered with. Organisation accounts must be approved before login is enabled.</p></div>
+<div class="role-grid login-grid">
+<a class="role-card role-citizen" href="{% url 'citizen_login' %}"><span class="role-icon">♧</span><h3>Citizen Login</h3><p>Follow your reports, join discussions and support community priorities.</p><b>Continue as citizen →</b></a>
+<a class="role-card role-university" href="{% url 'organisation_login' 'university' %}"><span class="role-icon">⌂</span><h3>University Login</h3><p>Manage assigned challenges, research teams and solution proposals.</p><b>Continue as university →</b></a>
+<a class="role-card role-industry" href="{% url 'organisation_login' 'industry' %}"><span class="role-icon">▣</span><h3>Industry Login</h3><p>Browse approved proposals and manage partnership offers.</p><b>Continue as industry →</b></a>
+<a class="role-card role-government" href="{% url 'organisation_login' 'government' %}"><span class="role-icon">▤</span><h3>Government Login</h3><p>Review proposals and monitor district-level impact.</p><b>Continue as government →</b></a>
+<a class="role-card role-local" href="{% url 'organisation_login' 'local_body' %}"><span class="role-icon">⌖</span><h3>Local Body Login</h3><p>Submit and follow Panchayat or ULB challenges.</p><b>Continue as local body →</b></a>
+<a class="role-card role-admin" href="{% url 'admin_login' %}"><span class="role-icon">⚙</span><h3>Admin Login</h3><p>Moderate reports, verify organisations, route challenges and review proposals.</p><b>Secure administrator access →</b></a>
+</div><p class="portal-footnote">New to Samaja Setu? <a href="{% url 'registration_portal' %}">See registration options</a>.</p></section>
+{% endblock %}

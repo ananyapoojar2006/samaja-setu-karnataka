@@ -1,0 +1,19 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>University Dashboard</h2>
+
+    <h4>{{ profile.organisation_name }}</h4>
+    <p><b>District:</b> {{ profile.district }}</p>
+    <p><b>Expertise:</b> {{ profile.expertise }}</p>
+    <p><b>Contact Person:</b> {{ profile.contact_person }}</p>
+    <p><b>Email:</b> {{ profile.official_email }}</p>
+
+    <hr>
+
+    <h4>University Activities</h4>
+    <p>Here the university will be able to view assigned citizen challenges and submit proposed solutions.</p>
+</div>
+{% endblock %}

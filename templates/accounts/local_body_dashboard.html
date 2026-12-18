@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}Local Body Workspace{% endblock %}
+{% block content %}
+<div class="container py-4"><h2>{{ profile.organisation_name }}</h2><p class="text-muted">Panchayat / Urban Local Body workspace · {{ profile.district }}, Karnataka</p><div class="card p-4"><h4>Community challenge reporting</h4><p>Use the citizen challenge form to report local issues with a precise village, ward, taluk or hobli and map location. Reports will enter the same review and university collaboration workflow.</p><a class="btn btn-primary" href="/challenges/new/">Report a local challenge</a><a class="btn btn-outline-primary ms-2" href="/challenges/mine/">View submitted challenges</a></div></div>
+{% endblock %}

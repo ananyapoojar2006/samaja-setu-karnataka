@@ -1,0 +1,69 @@
+{% extends "base.html" %}{% block title %}Government monitoring & impact | Samaja Setu{% endblock %}{% block content %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<section class="dashboard-hero government-hero"><div class="container dashboard-hero-inner"><div><div class="eyebrow">KARNATAKA · LIVE MONITORING</div><h1>Government monitoring & analysis</h1><p>Track public challenges, university projects, industry participation and measurable community impact.</p></div><div class="dashboard-hero-tag">Impact analytics</div></div></section>
+<div class="container dashboard-content"><div class="filter-bar"><div><label for="f-district">District</label><select id="f-district"><option value="">All Karnataka districts</option>{% for d in districts %}<option value="{{ d }}">{{ d }}</option>{% endfor %}</select></div><div><label for="f-category">Problem category</label><select id="f-category"><option value="">All categories</option>{% for value,label in categories %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></div><div class="filter-search"><label>What this dashboard shows</label><div class="form-control bg-light">Live totals from project records</div></div><div><a class="btn btn-nav-outline" href="{% url 'home' %}">Back to home</a></div></div>
+<div class="section-row"><div><div class="eyebrow">PUBLIC CHALLENGES</div><h2>Challenge overview</h2><p>Use the filters above to explore district and category-level activity.</p></div></div>
+<div class="metric-grid metric-grid-wide"><div class="metric-card"><small>Total challenges</small><strong id="s-total">—</strong><span>Original community reports</span></div><div class="metric-card"><small>Open challenges</small><strong id="s-open">—</strong><span>In the solution pipeline</span></div><div class="metric-card"><small>Implemented</small><strong id="s-impl">—</strong><span>Marked implemented</span></div><div class="metric-card"><small>Evidence flagged</small><strong id="s-flag">—</strong><span>Needs human review</span></div><div class="metric-card"><small>Average routing time</small><strong id="s-route">—</strong><span>Days from report to routing</span></div><div class="metric-card"><small>Accepted funding</small><strong id="s-fund">—</strong><span>₹ from accepted funding offers</span></div><div class="metric-card"><small>People benefited</small><strong id="s-ben">—</strong><span>Recorded project outcomes</span></div><div class="metric-card"><small>University partners</small><strong id="s-universities">—</strong><span>Accepted institutions</span></div><div class="metric-card"><small>Industry partners</small><strong id="s-industry">—</strong><span>Registered support partners</span></div></div>
+<div class="section-row"><div><div class="eyebrow">SOLUTION DELIVERY</div><h2>Project progress</h2><p>See the stage and average progress of projects connected to community challenges.</p></div></div>
+<div class="metric-grid metric-grid-wide"><div class="metric-card"><small>Total projects</small><strong id="s-project-total">—</strong><span>Approved project proposals</span></div><div class="metric-card"><small>Ongoing</small><strong id="s-project-ongoing">—</strong><span>Implementation in progress</span></div><div class="metric-card"><small>Completed</small><strong id="s-project-completed">—</strong><span>Project work completed</span></div><div class="metric-card"><small>Average progress</small><strong id="s-project-progress">—</strong><span>Across all filtered projects</span></div><div class="metric-card"><small>Planned</small><strong id="s-project-planned">—</strong><span>Not yet started</span></div><div class="metric-card"><small>Pilot</small><strong id="s-project-pilot">—</strong><span>Field testing</span></div><div class="metric-card"><small>On hold</small><strong id="s-project-hold">—</strong><span>Requires attention</span></div><div class="metric-card"><small>IP / innovation records</small><strong id="s-ip">—</strong><span>Patents, publications and startups</span></div></div>
+<div class="section-row"><div><div class="eyebrow">GEOGRAPHIC VIEW</div><h2>Challenge locations across Karnataka</h2><p>Map markers show the reported locations of challenges with available coordinates.</p></div></div><div class="analytics-map-panel"><div id="challenge-map"></div><div id="map-fallback" class="map-fallback" hidden>Map tiles are not available in this browser session. The dashboard metrics and charts can still be used.</div></div>
+<div class="section-row"><div><div class="eyebrow">DATA BREAKDOWN</div><h2>Trends and distribution</h2><p>Charts refresh when the district or category filter changes.</p></div></div><div class="analytics-chart-grid"><div class="analytics-chart-card"><h3>Challenges by category</h3><canvas id="c-category"></canvas></div><div class="analytics-chart-card"><h3>Challenges by status</h3><canvas id="c-status"></canvas></div><div class="analytics-chart-card"><h3>Challenges by district</h3><canvas id="c-district"></canvas></div><div class="analytics-chart-card"><h3>Evidence review outcomes</h3><canvas id="c-verdict"></canvas></div><div class="analytics-chart-card"><h3>Projects by status</h3><canvas id="c-project-status"></canvas></div></div>
+<p class="analytics-note">Figures are calculated from records entered into this portal. Empty or zero values mean that no matching records have been recorded yet; they are not estimates of statewide activity.</p></div>
+{% endblock %}
+{% block scripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+(function(){
+  const chartInstances = {};
+  let challengeMap = null;
+  let markerLayer = null;
+  const mapNode = document.getElementById("challenge-map");
+  if (window.L && mapNode) {
+    challengeMap = L.map(mapNode).setView([15.0, 76.0], 7);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "&copy; OpenStreetMap contributors", maxZoom: 18 }).addTo(challengeMap);
+    markerLayer = L.featureGroup().addTo(challengeMap);
+  } else {
+    document.getElementById("map-fallback").hidden = false;
+  }
+  function setText(id, value){ const el=document.getElementById(id); if(el) el.textContent=value ?? 0; }
+  function updateMap(points){
+    if(!challengeMap || !markerLayer) return;
+    markerLayer.clearLayers();
+    (points || []).forEach(point=>{
+      if(point.latitude === null || point.longitude === null || point.latitude === "" || point.longitude === "") return;
+      const lat=Number(point.latitude), lon=Number(point.longitude);
+      if(!Number.isFinite(lat) || !Number.isFinite(lon)) return;
+      const marker=L.marker([lat,lon]);
+      const popup=document.createElement("div");
+      const title=document.createElement("strong"); title.textContent=point.title || "Community challenge";
+      const detail=document.createElement("div"); detail.textContent=[point.locality,point.district,point.status].filter(Boolean).join(" · ");
+      popup.append(title,detail); marker.bindPopup(popup); markerLayer.addLayer(marker);
+    });
+    const layers=markerLayer.getLayers();
+    if(layers.length){ const locations=layers.map(layer=>layer.getLatLng()).filter(Boolean); if(locations.length) challengeMap.fitBounds(L.latLngBounds(locations),{padding:[25,25],maxZoom:13}); }
+    setTimeout(()=>challengeMap.invalidateSize(),150);
+  }
+  function draw(id,type,series,label){
+    if(!window.Chart) return;
+    const canvas=document.getElementById(id); if(!canvas) return;
+    if(chartInstances[id]) chartInstances[id].destroy();
+    chartInstances[id]=new Chart(canvas,{type,data:{labels:series.labels || [],datasets:[{label,data:series.values || []}]},options:{responsive:true,maintainAspectRatio:true,plugins:{legend:{display:type==="doughnut"}}}});
+  }
+  function load(){
+    const params=new URLSearchParams({district:document.getElementById("f-district").value,category:document.getElementById("f-category").value});
+    fetch("{% url 'analytics_data' %}?"+params.toString(),{headers:{"X-Requested-With":"XMLHttpRequest"}})
+      .then(response=>{if(!response.ok) throw new Error("Analytics endpoint returned "+response.status); return response.json();})
+      .then(d=>{
+        const s=d.stats || {}; updateMap(d.map_points || []);
+        setText("s-total",s.total); setText("s-open",s.open); setText("s-impl",s.implemented); setText("s-flag",s.flagged);
+        setText("s-route",(s.avg_days_to_route ?? 0)+" days"); setText("s-fund","₹"+Number(s.funding||0).toLocaleString("en-IN")); setText("s-ben",Number(s.beneficiaries||0).toLocaleString("en-IN"));
+        setText("s-universities",s.universities_participating); setText("s-industry",s.industry_partners); setText("s-ip",s.ip_records);
+        setText("s-project-total",s.total_projects); setText("s-project-ongoing",s.ongoing_projects); setText("s-project-completed",s.completed_projects); setText("s-project-progress",(s.average_project_progress||0)+"%"); setText("s-project-planned",s.planned_projects); setText("s-project-pilot",s.pilot_projects); setText("s-project-hold",s.on_hold_projects);
+        draw("c-category","bar",d.by_category||{},"Challenges"); draw("c-status","doughnut",d.by_status||{},"Challenges"); draw("c-district","bar",d.by_district||{},"Challenges"); draw("c-verdict","doughnut",d.by_verdict||{},"Evidence records"); draw("c-project-status","doughnut",d.by_project_status||{},"Projects");
+      })
+      .catch(error=>{console.error("Analytics loading failed:",error); document.querySelectorAll(".analytics-note").forEach(el=>el.textContent="Live analytics could not be loaded. Check that the Django server is running and open /analytics/data/ to inspect the API response.");});
+  }
+  document.getElementById("f-district").addEventListener("change",load); document.getElementById("f-category").addEventListener("change",load); load();
+})();
+</script>
+{% endblock %}

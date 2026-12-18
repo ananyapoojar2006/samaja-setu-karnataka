@@ -1,0 +1,161 @@
+
+{% extends "base.html" %}
+
+{% block title %}Project Monitoring Dashboard{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <h2>Project Monitoring Dashboard</h2>
+
+    <p>Monitor projects submitted by universities and track their progress.</p>
+
+    <hr>
+
+    {% if projects %}
+
+    <div class="table-responsive">
+
+        <table class="table table-bordered table-striped align-middle">
+
+            <thead class="table-dark">
+                <tr>
+                    <th>Project</th>
+                    <th>University</th>
+                    <th>Challenge</th>
+                    <th>Status</th>
+                    <th>Progress</th>
+                    <th>Expected Completion</th>
+                    <th>Last Updated</th>
+                    <th>Admin Approval</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for project in projects %}
+
+                <tr>
+
+                    <td>
+                        {{ project.proposal.title }}
+                    </td>
+
+                    <td>
+                        {{ project.proposal.team.university.name }}
+                    </td>
+
+                    <td>
+                        {{ project.proposal.team.challenge.title }}
+                    </td>
+
+                    <td>
+                        {{ project.get_status_display }}
+                    </td>
+
+                    <td style="min-width:130px;">
+
+                        <div class="progress">
+
+                            <div class="progress-bar
+                                {% if project.progress == 100 %}
+                                    bg-success
+                                {% else %}
+                                    bg-primary
+                                {% endif %}"
+                                role="progressbar"
+                                style="width: {{ project.progress }}%;"
+                                aria-valuenow="{{ project.progress }}"
+                                aria-valuemin="0"
+                                aria-valuemax="100">
+
+                                {{ project.progress }}%
+
+                            </div>
+
+                        </div>
+
+                    </td>
+
+                    <td>
+                        {{ project.expected_completion_date|default:"Not set" }}
+                    </td>
+
+                    <td>
+                        {{ project.updated_at|date:"d M Y, h:i A" }}
+                    </td>
+
+                    <td>
+
+                        {% if project.completion_approval_status == "approved" %}
+
+                            <span class="badge bg-success">
+                                Admin Approved
+                            </span>
+
+                        {% elif project.completion_approval_status == "pending" %}
+
+                            <span class="badge bg-warning text-dark">
+                                Awaiting Approval
+                            </span>
+
+                        {% elif project.completion_approval_status == "changes_requested" %}
+
+                            <span class="badge bg-danger">
+                                Changes Requested
+                            </span>
+
+                        {% else %}
+
+                            <span class="badge bg-secondary">
+                                Not Submitted
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+
+                        {% if project.progress == 100 and project.status == "completed" and project.completion_approval_status != "approved" %}
+
+                            <a href="{% url 'project_completion_review' project.id %}"
+                               class="btn btn-primary btn-sm">
+
+                                Review Completion
+
+                            </a>
+
+                        {% else %}
+
+                            <span class="text-muted">
+                                No Action
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    {% else %}
+
+        <div class="alert alert-info">
+            No projects have been created yet.
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}
